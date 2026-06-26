@@ -1,0 +1,33 @@
+---
+- name: Configure Kubernetes Cluster
+  hosts: kubernetes
+  become: yes
+
+  roles:
+    - common
+    - docker
+    - containerd
+    - kubernetes
+
+- name: Configure Kubernetes Master
+  hosts: master
+  become: yes
+
+  roles:
+    - master
+
+- name: Join Worker Nodes
+  hosts: workers
+  become: yes
+    
+  roles:
+    - worker
+
+- name: Install NGINX Ingress Controller
+  hosts: master
+  become: yes
+    
+  roles:
+    - ingress
+
+

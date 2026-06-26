@@ -1,0 +1,39 @@
+- name: Initialize Kubernetes Master
+  command: kubeadm init --pod-network-cidr=192.168.0.0/16
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: Create .kube directory
+  file:
+    path: /home/ubuntu/.kube
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Copy admin.conf
+  copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /home/ubuntu/.kube/config
+    remote_src: yes
+    owner: ubuntu
+    group: ubuntu
+    mode: '0644'
+
+- name: Install Calico CNI
+  become_user: ubuntu
+  command: kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.0/manifests/calico.yaml
+  environment:
+    KUBECONFIG: /home/ubuntu/.kube/config
+
+- name: Generate Join Command
+  command: kubeadm token create --print-join-command
+  register: join_command
+
+- name: Save Join Command
+  copy:
+    content: "{{ join_command.stdout }}"
+    dest: /tmp/join-command.sh
+    mode: '0755'
+
+
